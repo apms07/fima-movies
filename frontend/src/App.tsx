@@ -96,7 +96,7 @@ export default function App() {
   const dq = useDebounced(q.trim());
   const m = hash.match(/^\/(movie|tv)\/(\d+)$/);
 
-  useEffect(() => setQ(''), [hash]);
+  useEffect(() => { setQ(''); window.scrollTo(0, 0); }, [hash]);
 
   let view;
   if (dq.length >= 2) view = <Results q={dq} type={type} />;

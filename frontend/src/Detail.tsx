@@ -64,6 +64,11 @@ export function Detail({ kind, id, wl }: { kind: Kind; id: number; wl: Watchlist
   const { data: d, loading, error } = useAsync(() => api.detail(kind, id), [kind, id]);
   const [trailer, setTrailer] = useState(false);
 
+  useEffect(() => {
+  if (d) document.title = `${d.title} — Fima Movies`;
+  return () => { document.title = 'Fima Movies — filmes e séries'; };
+}, [d]);
+
   if (loading) return <p className="status">A carregar…</p>;
   if (error || !d) return <p className="status error" role="alert">{error}</p>;
 
