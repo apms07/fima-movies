@@ -1,0 +1,101 @@
+/* ---------- Tokens ---------- */
+:root {
+  --paper: #e9ecea;
+  --panel: #f6f7f5;
+  --ink: #14181b;
+  --muted: #58636b;
+  --rule: #b8c0c4;
+  --accent: #1d3f6e; /* azul de cianótipo */
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gap: 1.5rem;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 var(--sans); }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2rem, 4vw, 3rem); }
+h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+section { margin-bottom: 3rem; }
+
+button, select, input { font: inherit; color: inherit; }
+button, select { background: var(--panel); border: 1px solid var(--ink); border-radius: 2px; padding: .5rem .9rem; cursor: pointer; }
+button.primary { background: var(--ink); color: var(--paper); }
+button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.link { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; }
+
+/* ---------- Cabeçalho e rodapé ---------- */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 2rem; padding: 1rem 1.25rem; border-bottom: 2px solid var(--ink); background: var(--panel); }
+.brand { font: 700 1.75rem var(--serif); text-decoration: none; }
+.top nav { display: flex; gap: 1.25rem; }
+.top nav a { text-decoration: none; padding: .25rem 0; border-bottom: 2px solid transparent; }
+.top nav a[aria-current="page"] { border-color: var(--accent); }
+.search { display: flex; gap: .5rem; margin-left: auto; }
+.search input { width: min(22rem, 50vw); padding: .5rem .75rem; border: 1px solid var(--ink); border-radius: 2px; background: #fff; }
+footer { border-top: 1px solid var(--rule); padding: 1.5rem 1.25rem; color: var(--muted); font-size: .875rem; text-align: center; }
+footer p { max-width: 60ch; margin: 0 auto; }
+
+/* ---------- Grelha de posters ---------- */
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--gap) 1.25rem; }
+.tile img, .no-poster { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: var(--rule); border: 1px solid var(--ink); }
+.no-poster { display: grid; place-items: center; color: var(--muted); font-size: .875rem; }
+.tile a { text-decoration: none; }
+.tile h3 { font-size: 1rem; margin: .5rem 0 .25rem; }
+.tile a:hover h3 { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.meta { display: flex; justify-content: space-between; align-items: center; margin: 0; color: var(--muted); font-size: .875rem; }
+.score { background: var(--ink); color: var(--paper); font: 700 .8125rem var(--sans); padding: .1rem .4rem; border-radius: 2px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Estados ---------- */
+.status { color: var(--muted); padding: 1rem 0; }
+.status.error { color: #8a1c1c; font-weight: 600; }
+
+/* ---------- Detalhes ---------- */
+.detail-top { display: grid; grid-template-columns: minmax(180px, 300px) 1fr; gap: 2rem; margin-bottom: 3rem; }
+.poster { width: 100%; border: 1px solid var(--ink); }
+.tagline { font: italic 1.125rem var(--serif); color: var(--muted); margin: .5rem 0 0; }
+.rating { display: flex; align-items: baseline; gap: .75rem; margin: 1.25rem 0; padding: .75rem 0; border-block: 1px solid var(--rule); }
+.rating strong { font: 700 2.5rem/1 var(--serif); color: var(--accent); }
+.rating span { color: var(--muted); }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; margin: 0 0 1.5rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 2rem; }
+.overview { max-width: 65ch; font-family: var(--serif); font-size: 1.125rem; line-height: 1.65; margin: 0; }
+
+.cast { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 1rem; }
+.cast img, .no-photo { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: var(--rule); margin-bottom: .35rem; }
+.cast strong { display: block; font-size: .875rem; line-height: 1.3; }
+.cast span { font-size: .8125rem; color: var(--muted); }
+
+/* ---------- Episódios ---------- */
+.ep-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 2px solid var(--ink); padding-bottom: .75rem; margin-bottom: .5rem; }
+.ep-head h2 { margin: 0; }
+.episodes ol { list-style: none; margin: 0; padding: 0; }
+.episodes li { display: grid; grid-template-columns: 2.5rem 1fr 4.5rem; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+.ep-n { font: 700 1.25rem var(--serif); color: var(--muted); font-variant-numeric: tabular-nums; }
+.episodes h3 { font-size: 1.0625rem; margin-bottom: .25rem; }
+.ep-sum { margin: 0; color: var(--muted); font-size: .9375rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ep-score { text-align: right; }
+.ep-score strong { font: 700 1.25rem var(--serif); font-variant-numeric: tabular-nums; }
+.ep-score i { display: block; height: 4px; margin-top: .35rem; background: var(--accent); }
+
+/* ---------- Modal ---------- */
+.overlay { position: fixed; inset: 0; background: rgb(20 24 27 / .85); display: grid; place-items: center; padding: 1rem; z-index: 10; }
+.modal { width: min(960px, 100%); background: var(--ink); padding: 3rem 1rem 1rem; position: relative; }
+.close { position: absolute; top: .5rem; right: .5rem; }
+.modal iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+.no-trailer { color: var(--paper); text-align: center; padding: 3rem 1rem; margin: 0; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 700px) {
+  .detail-top { grid-template-columns: 1fr; }
+  .poster { max-width: 220px; }
+  .search { margin-left: 0; width: 100%; }
+  .search input { flex: 1; width: auto; }
+  .episodes li { grid-template-columns: 2rem 1fr 3.5rem; gap: .75rem; }
+}
