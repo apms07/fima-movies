@@ -99,3 +99,8 @@ footer p { max-width: 60ch; margin: 0 auto; }
   .search input { flex: 1; width: auto; }
   .episodes li { grid-template-columns: 2rem 1fr 3.5rem; gap: .75rem; }
 }
+
+.ep-stats { margin: 0; padding: .75rem 0; color: var(--muted); border-bottom: 1px solid var(--rule); }
+.ep-stats strong { color: var(--ink); font: 700 1.125rem var(--serif); }
+.tag { margin-left: .6rem; font: 600 .8125rem var(--sans); color: var(--accent); }
+.tag.low { color: var(--muted); }

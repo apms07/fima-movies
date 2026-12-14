@@ -31,6 +31,14 @@ function TrailerModal({ trailer, title, onClose }: { trailer: D['trailer']; titl
 function Episodes({ id, seasons }: { id: number; seasons: D['seasons'] }) {
   const [n, setN] = useState(seasons[0]?.number ?? 1);
   const { data, loading, error } = useAsync(() => api.season(id, n), [id, n]);
+
+  const rated = data?.filter((e) => e.votes > 0) ?? [];
+  const ratings = rated.map((e) => e.rating);
+  const hi = Math.max(...ratings);
+  const lo = Math.min(...ratings);
+  const spread = rated.length > 1 && hi !== lo;
+  const avg = rated.length ? ratings.reduce((s, r) => s + r, 0) / rated.length : 0;
+
   return (
     <section className="episodes">
       <div className="ep-head">
@@ -39,6 +47,9 @@ function Episodes({ id, seasons }: { id: number; seasons: D['seasons'] }) {
           {seasons.map((s) => <option key={s.number} value={s.number}>{s.name} ({s.episodes} ep.)</option>)}
         </select>
       </div>
+      {rated.length > 0 && (
+        <p className="ep-stats">Média da temporada: <strong>{avg.toFixed(1)}</strong>, em {rated.length} episódios avaliados.</p>
+      )}
       {loading && <p className="status">A carregar episódios…</p>}
       {error && <p className="status error" role="alert">{error}</p>}
       <ol>
@@ -46,7 +57,11 @@ function Episodes({ id, seasons }: { id: number; seasons: D['seasons'] }) {
           <li key={e.number}>
             <span className="ep-n">{e.number}</span>
             <div>
-              <h3>{e.name}</h3>
+              <h3>
+                {e.name}
+                {spread && e.votes > 0 && e.rating === hi && <span className="tag">Melhor da temporada</span>}
+                {spread && e.votes > 0 && e.rating === lo && <span className="tag low">Pior da temporada</span>}
+              </h3>
               <p className="ep-sum">{e.overview || 'Sem sinopse disponível.'}</p>
             </div>
             <div className="ep-score" title={`${e.votes} votos`}>
