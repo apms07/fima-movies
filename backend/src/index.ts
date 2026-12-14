@@ -19,6 +19,12 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
 const wrap = (fn: (req: Request) => Promise<unknown>) =>
   (req: Request, res: Response, next: NextFunction) => fn(req).then((d) => res.json(d)).catch(next);
 
