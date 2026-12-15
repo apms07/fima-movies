@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api, useAsync } from './api';
+import { AuthPage, Profile } from './Account';
+import { useAuth } from './auth';
 import { Detail } from './Detail';
+import { Grid, Status, Tile } from './ui';
 import type { Card, Kind } from './types';
 import { useWatchlist, Watchlist } from './watchlist';
 
@@ -22,32 +25,6 @@ function useDebounced<T>(value: T, ms = 350) {
   }, [value, ms]);
   return v;
 }
-
-function Status({ loading, error }: { loading: boolean; error?: string }) {
-  if (loading) return <p className="status">A carregar…</p>;
-  if (error) return <p className="status error" role="alert">{error}</p>;
-  return null;
-}
-
-function Tile({ c, onRemove }: { c: Card; onRemove?: () => void }) {
-  return (
-    <li className="tile">
-      <a href={`#/${c.mediaType}/${c.id}`}>
-        {c.poster ? <img src={c.poster} alt="" loading="lazy" /> : <div className="no-poster">Sem poster</div>}
-        <h3>{c.title}</h3>
-      </a>
-      <p className="meta">
-        <span>{c.year || 's/ data'}, {c.mediaType === 'tv' ? 'série' : 'filme'}</span>
-        <span className="score" title="Avaliação média">{c.rating ? c.rating.toFixed(1) : '–'}</span>
-      </p>
-      {onRemove && <button className="link" onClick={onRemove}>Remover</button>}
-    </li>
-  );
-}
-
-const Grid = ({ items }: { items: Card[] }) => (
-  <ul className="grid">{items.map((c) => <Tile key={c.mediaType + c.id} c={c} />)}</ul>
-);
 
 function Home() {
   const { data, loading, error } = useAsync(api.trending, []);
@@ -91,6 +68,7 @@ function List({ wl }: { wl: Watchlist }) {
 export default function App() {
   const hash = useHash();
   const wl = useWatchlist();
+  const auth = useAuth();
   const [q, setQ] = useState('');
   const [type, setType] = useState<'all' | Kind>('all');
   const dq = useDebounced(q.trim());
@@ -100,8 +78,10 @@ export default function App() {
 
   let view;
   if (dq.length >= 2) view = <Results q={dq} type={type} />;
-  else if (m) view = <Detail key={hash} kind={m[1] as Kind} id={Number(m[2])} wl={wl} />;
+  else if (m) view = <Detail key={hash} kind={m[1] as Kind} id={Number(m[2])} wl={wl} auth={auth} />;
   else if (hash === '/lista') view = <List wl={wl} />;
+  else if (hash === '/entrar') view = <AuthPage auth={auth} />;
+  else if (hash === '/perfil') view = <Profile auth={auth} />;
   else view = <Home />;
 
   return (
@@ -111,6 +91,14 @@ export default function App() {
         <nav aria-label="Principal">
           <a href="#/" aria-current={hash === '/' ? 'page' : undefined}>Início</a>
           <a href="#/lista" aria-current={hash === '/lista' ? 'page' : undefined}>Quero ver ({wl.list.length})</a>
+          {auth.user ? (
+            <>
+              <a href="#/perfil" aria-current={hash === '/perfil' ? 'page' : undefined}>{auth.user.username}</a>
+              <button className="link" onClick={() => auth.logout().then(() => { location.hash = '#/'; })}>Sair</button>
+            </>
+          ) : auth.user === null ? (
+            <a href="#/entrar" aria-current={hash === '/entrar' ? 'page' : undefined}>Entrar</a>
+          ) : null}
         </nav>
         <form className="search" role="search" onSubmit={(e) => e.preventDefault()}>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pesquisar título" aria-label="Pesquisar título" />

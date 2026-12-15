@@ -1,7 +1,20 @@
 import { useEffect, useState } from 'react';
 import { api, useAsync } from './api';
-import type { Card, Detail as D, Kind } from './types';
+import type { Auth } from './auth';
+import type { Card, Detail as D, Kind, MyTitle, RatedKind } from './types';
 import type { Watchlist } from './watchlist';
+
+type RateFn = (season: number, episode: number, score: number | null, kind: RatedKind, title: string) => Promise<void>;
+
+function Rate({ value, onSet, label }: { value?: number; onSet: (score: number | null) => void; label: string }) {
+  return (
+    <div className="rate" role="group" aria-label={label}>
+      {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+        <button key={n} aria-pressed={value === n} onClick={() => onSet(value === n ? null : n)}>{n}</button>
+      ))}
+    </div>
+  );
+}
 
 function TrailerModal({ trailer, title, onClose }: { trailer: D['trailer']; title: string; onClose: () => void }) {
   useEffect(() => {
@@ -28,7 +41,9 @@ function TrailerModal({ trailer, title, onClose }: { trailer: D['trailer']; titl
   );
 }
 
-function Episodes({ id, seasons }: { id: number; seasons: D['seasons'] }) {
+function Episodes({ id, seriesTitle, seasons, mine, onRate }: {
+  id: number; seriesTitle: string; seasons: D['seasons']; mine: MyTitle | null; onRate: RateFn;
+}) {
   const [n, setN] = useState(seasons[0]?.number ?? 1);
   const { data, loading, error } = useAsync(() => api.season(id, n), [id, n]);
 
@@ -63,6 +78,13 @@ function Episodes({ id, seasons }: { id: number; seasons: D['seasons'] }) {
                 {spread && e.votes > 0 && e.rating === lo && <span className="tag low">Pior da temporada</span>}
               </h3>
               <p className="ep-sum">{e.overview || 'Sem sinopse disponível.'}</p>
+              {mine && (
+                <Rate
+                  label={`A sua nota para o episódio ${e.number}`}
+                  value={mine.ratings.find((r) => r.season === n && r.episode === e.number)?.score}
+                  onSet={(s) => onRate(n, e.number, s, 'episode', `${seriesTitle}, T${n}E${e.number}`)}
+                />
+              )}
             </div>
             <div className="ep-score" title={`${e.votes} votos`}>
               <strong>{e.votes ? e.rating.toFixed(1) : '–'}</strong>
@@ -75,14 +97,23 @@ function Episodes({ id, seasons }: { id: number; seasons: D['seasons'] }) {
   );
 }
 
-export function Detail({ kind, id, wl }: { kind: Kind; id: number; wl: Watchlist }) {
+export function Detail({ kind, id, wl, auth }: { kind: Kind; id: number; wl: Watchlist; auth: Auth }) {
   const { data: d, loading, error } = useAsync(() => api.detail(kind, id), [kind, id]);
   const [trailer, setTrailer] = useState(false);
+  const [my, setMy] = useState<MyTitle | null>(null);
+  const [msg, setMsg] = useState('');
 
   useEffect(() => {
-  if (d) document.title = `${d.title} — Fima Movies`;
-  return () => { document.title = 'Fima Movies — filmes e séries'; };
-}, [d]);
+    if (d) document.title = `${d.title} — Fima Movies`;
+    return () => { document.title = 'Fima Movies — filmes e séries'; };
+  }, [d]);
+
+  useEffect(() => {
+    if (!auth.user) { setMy(null); return; }
+    let live = true;
+    api.mine(kind, id).then((m) => live && setMy(m)).catch(() => live && setMy(null));
+    return () => { live = false; };
+  }, [kind, id, auth.user?.id]);
 
   if (loading) return <p className="status">A carregar…</p>;
   if (error || !d) return <p className="status error" role="alert">{error}</p>;
@@ -90,6 +121,29 @@ export function Detail({ kind, id, wl }: { kind: Kind; id: number; wl: Watchlist
   const card: Card = { id: d.id, mediaType: d.mediaType, title: d.title, year: d.year, poster: d.poster, rating: d.rating };
   const saved = wl.has(card);
   const date = d.date ? new Date(d.date).toLocaleDateString('pt-PT', { dateStyle: 'long' }) : 'Por anunciar';
+
+  const toggleFav = async () => {
+    try {
+      if (my?.favorite) await api.unfav(kind, d.id); else await api.fav(card);
+      setMy((m) => m && { ...m, favorite: !m.favorite });
+      setMsg('');
+    } catch (e) { setMsg((e as Error).message); }
+  };
+
+  const rate: RateFn = async (season, episode, score, k, title) => {
+    try {
+      if (score === null) await api.unrate(k, d.id, season, episode);
+      else await api.rate({ kind: k, id: d.id, season, episode, score, title });
+      setMy((m) => m && {
+        ...m,
+        ratings: [
+          ...m.ratings.filter((r) => !(r.season === season && r.episode === episode)),
+          ...(score === null ? [] : [{ season, episode, score }]),
+        ],
+      });
+      setMsg('');
+    } catch (e) { setMsg((e as Error).message); }
+  };
 
   return (
     <article className="detail">
@@ -110,7 +164,21 @@ export function Detail({ kind, id, wl }: { kind: Kind; id: number; wl: Watchlist
           <div className="actions">
             <button className="primary" onClick={() => setTrailer(true)}>Ver trailer</button>
             <button onClick={() => wl.toggle(card)} aria-pressed={saved}>{saved ? 'Remover da lista' : 'Adicionar à lista'}</button>
+            {my && <button onClick={toggleFav} aria-pressed={my.favorite}>{my.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}</button>}
           </div>
+          {my ? (
+            <div className="mine">
+              <h2>A sua nota</h2>
+              <Rate
+                label={`A sua nota para ${d.title}`}
+                value={my.ratings.find((r) => r.season === 0 && r.episode === 0)?.score}
+                onSet={(s) => rate(0, 0, s, kind, d.title)}
+              />
+            </div>
+          ) : auth.user === null && (
+            <p className="status"><a href="#/entrar">Inicie sessão</a> para guardar favoritos e dar a sua nota.</p>
+          )}
+          {msg && <p className="status error" role="alert">{msg}</p>}
           <h2>Sinopse</h2>
           <p className="overview">{d.overview || 'Sem sinopse disponível em português.'}</p>
         </div>
@@ -131,7 +199,7 @@ export function Detail({ kind, id, wl }: { kind: Kind; id: number; wl: Watchlist
         </section>
       )}
 
-      {kind === 'tv' && d.seasons.length > 0 && <Episodes id={d.id} seasons={d.seasons} />}
+      {kind === 'tv' && d.seasons.length > 0 && <Episodes id={d.id} seriesTitle={d.title} seasons={d.seasons} mine={my} onRate={rate} />}
       {trailer && <TrailerModal trailer={d.trailer} title={d.title} onClose={() => setTrailer(false)} />}
     </article>
   );

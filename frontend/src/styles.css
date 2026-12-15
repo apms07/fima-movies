@@ -100,7 +100,21 @@ footer p { max-width: 60ch; margin: 0 auto; }
   .episodes li { grid-template-columns: 2rem 1fr 3.5rem; gap: .75rem; }
 }
 
-.ep-stats { margin: 0; padding: .75rem 0; color: var(--muted); border-bottom: 1px solid var(--rule); }
-.ep-stats strong { color: var(--ink); font: 700 1.125rem var(--serif); }
-.tag { margin-left: .6rem; font: 600 .8125rem var(--sans); color: var(--accent); }
-.tag.low { color: var(--muted); }
+/* ---------- Contas e perfil ---------- */
+.top nav button.link { color: var(--ink); }
+.auth { max-width: 24rem; }
+.auth form { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.auth label { display: grid; gap: .35rem; }
+.auth input { padding: .55rem .75rem; border: 1px solid var(--ink); border-radius: 2px; background: #fff; }
+.profile-head { border-bottom: 2px solid var(--ink); padding-bottom: 1.25rem; margin-bottom: 2rem; }
+.stats { display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; margin: 1rem 0 0; }
+.stats dt { color: var(--muted); font-size: .875rem; }
+.stats dd { margin: 0; font: 700 1.75rem/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.my-ratings { list-style: none; margin: 0; padding: 0; max-width: 46rem; }
+.my-ratings li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--rule); }
+
+/* ---------- Nota do utilizador ---------- */
+.mine { margin-bottom: 2rem; }
+.mine h2 { font-size: 1.125rem; margin-bottom: .5rem; }
+.rate { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .5rem; }
+.rate button { width: 2rem; padding: .2rem 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
