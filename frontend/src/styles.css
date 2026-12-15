@@ -118,3 +118,7 @@ footer p { max-width: 60ch; margin: 0 auto; }
 .mine h2 { font-size: 1.125rem; margin-bottom: .5rem; }
 .rate { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .5rem; }
 .rate button { width: 2rem; padding: .2rem 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- Paginação ---------- */
+.more { display: block; margin: 1.75rem auto 0; padding: .6rem 1.75rem; }
+.more:disabled { cursor: progress; color: var(--muted); }

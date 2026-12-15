@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { api, useAsync } from './api';
+import { api, usePaged } from './api';
 import { AuthPage, Profile } from './Account';
 import { useAuth } from './auth';
 import { Detail } from './Detail';
-import { Grid, Status, Tile } from './ui';
+import { Grid, More, Status, Tile } from './ui';
 import type { Card, Kind } from './types';
 import { useWatchlist, Watchlist } from './watchlist';
 
@@ -26,28 +26,40 @@ function useDebounced<T>(value: T, ms = 350) {
   return v;
 }
 
+function Shelf({ title, kind, list }: { title: string; kind: Kind; list: 'trending' | 'top' | 'now' }) {
+  const p = usePaged((page) => api.browse(kind, list, page), [kind, list]);
+  return (
+    <section>
+      <h2>{title}</h2>
+      <Status loading={p.loading && p.items.length === 0} error={p.error} />
+      {p.items.length > 0 && <Grid items={p.items} />}
+      <More hasMore={p.hasMore} loading={p.loading} onClick={p.more} />
+    </section>
+  );
+}
+
 function Home() {
-  const { data, loading, error } = useAsync(api.trending, []);
   return (
     <>
-      <Status loading={loading} error={error} />
-      {data && (
-        <>
-          <section><h2>Filmes em destaque esta semana</h2><Grid items={data.movies} /></section>
-          <section><h2>Séries em destaque esta semana</h2><Grid items={data.tv} /></section>
-        </>
-      )}
+      <Shelf title="Filmes em tendência esta semana" kind="movie" list="trending" />
+      <Shelf title="Séries em tendência esta semana" kind="tv" list="trending" />
+      <Shelf title="Filmes em cartaz" kind="movie" list="now" />
+      <Shelf title="Séries no ar" kind="tv" list="now" />
+      <Shelf title="Filmes mais bem avaliados" kind="movie" list="top" />
+      <Shelf title="Séries mais bem avaliadas" kind="tv" list="top" />
     </>
   );
 }
 
 function Results({ q, type }: { q: string; type: 'all' | Kind }) {
-  const { data, loading, error } = useAsync(() => api.search(q, type), [q, type]);
+  const p = usePaged((page) => api.search(q, type, page), [q, type]);
   return (
     <section>
       <h2>Resultados para «{q}»</h2>
-      <Status loading={loading} error={error} />
-      {data && (data.length ? <Grid items={data} /> : <p className="status">Nenhum resultado. Experimente outro título ou mude o filtro.</p>)}
+      <Status loading={p.loading && p.items.length === 0} error={p.error} />
+      {p.items.length > 0 && <Grid items={p.items} />}
+      {!p.loading && !p.error && p.items.length === 0 && <p className="status">Nenhum resultado. Experimente outro título ou mude o filtro.</p>}
+      <More hasMore={p.hasMore} loading={p.loading} onClick={p.more} />
     </section>
   );
 }
