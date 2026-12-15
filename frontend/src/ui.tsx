@@ -25,3 +25,8 @@ export function Tile({ c, onRemove }: { c: Card; onRemove?: () => void }) {
 export const Grid = ({ items }: { items: Card[] }) => (
   <ul className="grid">{items.map((c) => <Tile key={c.mediaType + c.id} c={c} />)}</ul>
 );
+
+export function More({ hasMore, loading, onClick }: { hasMore: boolean; loading: boolean; onClick: () => void }) {
+  if (!hasMore) return null;
+  return <button className="more" onClick={onClick} disabled={loading}>{loading ? 'A carregar…' : 'Ver mais'}</button>;
+}
