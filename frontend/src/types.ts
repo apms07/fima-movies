@@ -30,3 +30,15 @@ export interface Episode {
   votes: number;
   airDate: string | null;
 }
+
+export interface User { id: number; username: string }
+export type RatedKind = 'movie' | 'tv' | 'episode';
+export interface RatingRow { kind: RatedKind; id: number; season: number; episode: number; score: number; title: string }
+export interface Profile {
+  user: User;
+  stats: { favMovies: number; favTv: number; rated: number; average: number | null };
+  movies: Card[];
+  tv: Card[];
+  ratings: RatingRow[];
+}
+export interface MyTitle { favorite: boolean; ratings: { season: number; episode: number; score: number }[] }
