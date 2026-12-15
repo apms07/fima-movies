@@ -2,6 +2,7 @@ import './env';
 import express, { NextFunction, Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
+import { account } from './account';
 import { HttpError, detail, search, season, trending } from './tmdb';
 
 const app = express();
@@ -16,12 +17,6 @@ app.use((req, res, next) => {
   const proto = String(req.headers['x-forwarded-proto'] ?? req.protocol).split(',')[0].trim();
   if (proto !== 'https') return res.redirect(308, `https://${req.headers.host}${req.originalUrl}`);
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-  next();
-});
-
-app.use((_req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   next();
 });
 
@@ -45,6 +40,7 @@ app.get('/api/search', wrap(async (req) => {
 app.get('/api/movie/:id', wrap((req) => detail('movie', num(req.params.id))));
 app.get('/api/tv/:id', wrap((req) => detail('tv', num(req.params.id))));
 app.get('/api/tv/:id/season/:n', wrap((req) => season(num(req.params.id), num(req.params.n))));
+app.use('/api', account);
 app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Rota inexistente')));
 
 // Em produção o Express serve também o build do frontend
@@ -52,9 +48,9 @@ const dist = path.resolve(__dirname, '../../frontend/dist');
 if (fs.existsSync(dist)) app.use(express.static(dist));
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  const status = err instanceof HttpError ? err.status : 500;
+  const status = err instanceof HttpError ? err.status : (err as { status?: number }).status === 400 ? 400 : 500;
   if (status === 500) console.error(err);
-  res.status(status).json({ error: err instanceof HttpError ? err.message : 'Erro interno do servidor' });
+  res.status(status).json({ error: err instanceof HttpError ? err.message : status === 400 ? 'Pedido inválido' : 'Erro interno do servidor' });
 });
 
 const port = Number(process.env.PORT) || 3001;
