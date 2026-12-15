@@ -3,7 +3,7 @@ import express, { NextFunction, Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { account } from './account';
-import { HttpError, detail, search, season, trending } from './tmdb';
+import { BrowseList, HttpError, browse, detail, search, season, trending } from './tmdb';
 
 const app = express();
 const prod = process.env.NODE_ENV === 'production';
@@ -28,14 +28,23 @@ const num = (v: string) => {
   return Number(v);
 };
 
+const pageOf = (req: Request) => Math.min(Math.max(num(String(req.query.page ?? '1')), 1), 500);
+
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', uptime: process.uptime(), tmdbCredentials: !!(process.env.TMDB_BEARER_TOKEN || process.env.TMDB_API_KEY) }));
 app.get('/api/trending', wrap(() => trending()));
+app.get('/api/browse', wrap(async (req) => {
+  const kind = String(req.query.kind);
+  const list = String(req.query.list);
+  if (kind !== 'movie' && kind !== 'tv') throw new HttpError(400, 'Tipo inválido');
+  if (!['trending', 'top', 'now'].includes(list)) throw new HttpError(400, 'Lista inválida');
+  return browse(kind, list as BrowseList, pageOf(req));
+}));
 app.get('/api/search', wrap(async (req) => {
   const q = String(req.query.q ?? '').trim();
   const type = String(req.query.type ?? 'all');
   if (q.length < 2) throw new HttpError(400, 'Pesquisa demasiado curta');
   if (!['all', 'movie', 'tv'].includes(type)) throw new HttpError(400, 'Tipo inválido');
-  return search(q, type as 'all' | 'movie' | 'tv');
+  return search(q, type as 'all' | 'movie' | 'tv', pageOf(req));
 }));
 app.get('/api/movie/:id', wrap((req) => detail('movie', num(req.params.id))));
 app.get('/api/tv/:id', wrap((req) => detail('tv', num(req.params.id))));
