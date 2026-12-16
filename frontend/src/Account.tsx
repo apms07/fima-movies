@@ -6,6 +6,7 @@ import { Grid, Status } from './ui';
 export function AuthPage({ auth }: { auth: Auth }) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -16,7 +17,8 @@ export function AuthPage({ auth }: { auth: Auth }) {
     setBusy(true);
     setError('');
     try {
-      await (login ? auth.login : auth.register)(username, password);
+      if (login) await auth.login(email, password);
+      else await auth.register(username.trim(), email, password);
       location.hash = '#/perfil';
     } catch (err) {
       setError((err as Error).message);
@@ -29,8 +31,13 @@ export function AuthPage({ auth }: { auth: Auth }) {
     <section className="auth">
       <h2>{login ? 'Entrar' : 'Criar conta'}</h2>
       <form onSubmit={submit}>
-        <label>Nome de utilizador
-          <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
+        {!login && (
+          <label>Nome de utilizador
+            <input value={username} onChange={(e) => setUsername(e.target.value)} minLength={3} maxLength={20} autoComplete="nickname" required />
+          </label>
+        )}
+        <label>Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         </label>
         <label>Password{login ? '' : ' (mínimo 8 caracteres)'}
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
