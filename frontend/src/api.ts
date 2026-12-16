@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Card, Detail, Episode, Kind, MyTitle, Page, Profile, RatedKind, User } from './types';
+import { store } from './store';
+import type { Card, Detail, Episode, Kind, Page } from './types';
 
 async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch('/api' + path, {
@@ -18,20 +19,10 @@ const get = <T>(path: string) => send<T>('GET', path);
 export const api = {
   trending: () => get<{ movies: Card[]; tv: Card[] }>('/trending'),
   search: (q: string, type: 'all' | Kind, page = 1) => get<Page<Card>>(`/search?q=${encodeURIComponent(q)}&type=${type}&page=${page}`),
-  browse: (kind: Kind, list: 'trending' | 'top' | 'now', page = 1) => get<Page<Card>>(`/browse?kind=${kind}&list=${list}&page=${page}`),  
+  browse: (kind: Kind, list: 'trending' | 'top' | 'now', page = 1) => get<Page<Card>>(`/browse?kind=${kind}&list=${list}&page=${page}`),
   detail: (kind: Kind, id: number) => get<Detail>(`/${kind}/${id}`),
   season: (id: number, n: number) => get<Episode[]>(`/tv/${id}/season/${n}`),
-
-  me: () => get<{ user: User | null }>('/me'),
-  login: (username: string, password: string) => send<{ user: User }>('POST', '/auth/login', { username, password }),
-  register: (username: string, password: string) => send<{ user: User }>('POST', '/auth/register', { username, password }),
-  logout: () => send('POST', '/auth/logout'),
-  profile: () => get<Profile>('/me/profile'),
-  mine: (kind: Kind, id: number) => get<MyTitle>(`/me/title/${kind}/${id}`),
-  fav: (c: Card) => send('PUT', `/me/favorites/${c.mediaType}/${c.id}`, { title: c.title, year: c.year, poster: c.poster, rating: c.rating }),
-  unfav: (kind: Kind, id: number) => send('DELETE', `/me/favorites/${kind}/${id}`),
-  rate: (r: { kind: RatedKind; id: number; season: number; episode: number; score: number; title: string }) => send('PUT', '/me/ratings', r),
-  unrate: (kind: RatedKind, id: number, season: number, episode: number) => send('DELETE', `/me/ratings/${kind}/${id}/${season}/${episode}`),
+  ...store, // contas, favoritos e notas vivem no Firebase
 };
 
 export function useAsync<T>(load: () => Promise<T>, deps: unknown[]) {

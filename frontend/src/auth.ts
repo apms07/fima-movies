@@ -1,16 +1,44 @@
 import { useEffect, useState } from 'react';
-import { api } from './api';
+import {
+  createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword,
+  signOut, updateProfile, type User as FbUser,
+} from 'firebase/auth';
+import { auth } from './firebase';
 import type { User } from './types';
+
+const toUser = (u: FbUser): User => ({ id: u.uid, username: u.displayName || u.email?.split('@')[0] || 'utilizador' });
+
+const MESSAGES: Record<string, string> = {
+  'auth/invalid-credential': 'Email ou password incorretos',
+  'auth/invalid-email': 'Email inválido',
+  'auth/email-already-in-use': 'Já existe uma conta com esse email',
+  'auth/weak-password': 'Password demasiado fraca',
+  'auth/too-many-requests': 'Demasiadas tentativas. Tente novamente mais tarde',
+  'auth/network-request-failed': 'Sem ligação à internet',
+  'auth/operation-not-allowed': 'Ative o método Email/Password na consola do Firebase',
+  'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Firebase por configurar: preencha frontend/.env',
+  'auth/invalid-api-key': 'Firebase por configurar: preencha frontend/.env',
+};
+const explain = (e: unknown) => new Error(MESSAGES[(e as { code?: string }).code ?? ''] ?? 'Não foi possível concluir o pedido');
 
 // user: undefined = a verificar sessão, null = visitante, objeto = com sessão
 export function useAuth() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
-  useEffect(() => { api.me().then((r) => setUser(r.user)).catch(() => setUser(null)); }, []);
+  useEffect(() => onAuthStateChanged(auth, (u) => setUser(u ? toUser(u) : null)), []);
+
   return {
     user,
-    login: async (u: string, p: string) => setUser((await api.login(u, p)).user),
-    register: async (u: string, p: string) => setUser((await api.register(u, p)).user),
-    logout: async () => { await api.logout(); setUser(null); },
+    login: async (email: string, password: string) => {
+      try { await signInWithEmailAndPassword(auth, email, password); } catch (e) { throw explain(e); }
+    },
+    register: async (username: string, email: string, password: string) => {
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(cred.user, { displayName: username });
+        setUser(toUser(cred.user));
+      } catch (e) { throw explain(e); }
+    },
+    logout: () => signOut(auth),
   };
 }
 export type Auth = ReturnType<typeof useAuth>;
