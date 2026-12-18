@@ -147,6 +147,7 @@ export function Detail({ kind, id, wl, auth }: { kind: Kind; id: number; wl: Wat
 
   return (
     <article className="detail">
+        {d.backdrop && <img className="banner" src={d.backdrop} alt="" />}
       <div className="detail-top">
         {d.poster && <img className="poster" src={d.poster} alt={`Poster de ${d.title}`} />}
         <div>

@@ -32,8 +32,12 @@ function Shelf({ title, kind, list }: { title: string; kind: Kind; list: 'trendi
     <section>
       <h2>{title}</h2>
       <Status loading={p.loading && p.items.length === 0} error={p.error} />
-      {p.items.length > 0 && <Grid items={p.items} />}
-      <More hasMore={p.hasMore} loading={p.loading} onClick={p.more} />
+      {p.items.length > 0 && (
+        <ul className="strip">
+          {p.items.map((c, i) => <Tile key={c.mediaType + c.id} c={c} rank={list === 'now' ? undefined : i + 1} />)}
+          {p.hasMore && <li className="more-tile"><More hasMore loading={p.loading} onClick={p.more} /></li>}
+        </ul>
+      )}
     </section>
   );
 }
