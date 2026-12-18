@@ -10,6 +10,7 @@ export function AuthPage({ auth }: { auth: Auth }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [remember, setRemember] = useState(false);
   const login = mode === 'login';
 
   async function submit(e: FormEvent) {
@@ -17,8 +18,8 @@ export function AuthPage({ auth }: { auth: Auth }) {
     setBusy(true);
     setError('');
     try {
-      if (login) await auth.login(email, password);
-      else await auth.register(username.trim(), email, password);
+      if (login) await auth.login(email, password, remember);
+      else await auth.register(username.trim(), email, password, remember);
       location.hash = '#/perfil';
     } catch (err) {
       setError((err as Error).message);
@@ -42,6 +43,10 @@ export function AuthPage({ auth }: { auth: Auth }) {
         <label>Password{login ? '' : ' (mínimo 8 caracteres)'}
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
             autoComplete={login ? 'current-password' : 'new-password'} minLength={login ? undefined : 8} required />
+        </label>
+         <label className="check">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          Manter sessão iniciada neste computador
         </label>
         {error && <p className="status error" role="alert">{error}</p>}
         <button className="primary" disabled={busy}>{login ? 'Entrar' : 'Criar conta'}</button>

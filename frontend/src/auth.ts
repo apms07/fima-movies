@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
-  createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword,
-  signOut, updateProfile, type User as FbUser,
+  browserLocalPersistence, browserSessionPersistence, createUserWithEmailAndPassword, onAuthStateChanged,
+  setPersistence, signInWithEmailAndPassword, signOut, updateProfile, type User as FbUser,
 } from 'firebase/auth';
 import { auth } from './firebase';
 import type { User } from './types';
@@ -28,11 +28,16 @@ export function useAuth() {
 
   return {
     user,
-    login: async (email: string, password: string) => {
-      try { await signInWithEmailAndPassword(auth, email, password); } catch (e) { throw explain(e); }
-    },
-    register: async (username: string, email: string, password: string) => {
+    // remember = true guarda a sessão no browser; false termina-a ao fechar o separador
+    login: async (email: string, password: string, remember: boolean) => {
       try {
+        await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (e) { throw explain(e); }
+    },
+    register: async (username: string, email: string, password: string, remember: boolean) => {
+      try {
+        await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
         const cred = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(cred.user, { displayName: username });
         setUser(toUser(cred.user));
