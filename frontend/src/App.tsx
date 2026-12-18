@@ -79,8 +79,8 @@ function List({ wl }: { wl: Watchlist }) {
 
 export default function App() {
   const hash = useHash();
-  const wl = useWatchlist();
   const auth = useAuth();
+  const wl = useWatchlist(auth.user?.id);
   const [q, setQ] = useState('');
   const [type, setType] = useState<'all' | Kind>('all');
   const dq = useDebounced(q.trim());
